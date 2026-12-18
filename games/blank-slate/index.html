@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blank Slate</title>
-<meta name="claude:search" content="Blank Slate is a pass-and-play party word game for 3 to 20 players sharing one phone. Most players secretly get the same word, the Mimics get a similar word and the Blank gets none; everyone gives one-word clues, then the group votes out who they suspect. Colourful blob characters under a string of party lights on a deep indigo night ground. A social deduction game in the same genre as Undercover, Spyfall or Werewolf.">
+<meta name="claude:search" content="Blank Slate is a pass-and-play party word game for 3 to 20 players sharing one phone, with Easy, Medium and Hard word pairs in nine categories. Most players secretly get the same word, the Mimics get a similar word and the Blank gets none; everyone gives one-word clues, then the group votes out who they suspect. Colourful blob characters under a string of party lights on a deep indigo night ground. A social deduction game in the same genre as Undercover, Spyfall or Werewolf.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -50,6 +50,16 @@ main{max-width:640px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-rig
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--edge);background:#fff;color:var(--ink);font:700 15px Nunito,sans-serif}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip .cn{font-weight:600;opacity:.6;margin-left:6px}
+.h3{font:600 17px Fredoka,sans-serif;margin:16px 0 8px}
+.panel h2+.h3{margin-top:0}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:16px;padding:4px}
+.segb{min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--ink2);font:600 16px Fredoka,sans-serif;padding:0 4px}
+.segb.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px #1e164630}
+.segb.lv1.on{background:#4cb3ff;color:#0b2a4a}
+.segb.lv2.on{background:#ffc93c;color:#3d2c00}
+.segb.lv3.on{background:var(--acc);color:#fff}
+.seg+.hint{margin:8px 0 0}
 .lab{display:block;margin:16px 0 6px;font-weight:700;font-size:15px}
 input,textarea,select{font:16px Nunito,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--edge);border-radius:12px;min-height:44px;padding:8px 12px;width:100%}
 textarea{resize:vertical}
@@ -192,8 +202,40 @@ const PACKS = {
   life: ['Moments & events', 'Birthday|Wedding,Christmas|New Year,Halloween|Carnival,Breakfast|Brunch,Holiday|Weekend,Homework|Exam,Dream|Nightmare,First date|Job interview,Sleepover|Camping trip,Hug|Kiss,Selfie|Portrait,Lottery|Bingo,Graduation|Retirement,Road trip|Flight,Haircut|Shave,Baby shower|Hen party,Easter|Thanksgiving,Valentine\'s Day|Anniversary,Morning|Evening,Lunch|Dinner,Monday|Friday,Shower|Bath,Nap|Bedtime,Laughing|Crying,Sneeze|Cough,Hiccups|Yawn,Headache|Toothache,Moving house|Redecorating,Shopping|Window shopping,Payday|Pocket money,Traffic jam|Queue,Proposal|Engagement,Promotion|Pay rise,Fireworks|Bonfire,Parade|Festival,Surprise party|Secret,Text message|Phone call,Email|Letter,Diet|Workout,First day at school|First day at work,Snowball fight|Water fight,Tickle|Pinch,Wink|Smile,Sports day|School trip,Power cut|Flat tyre,Lie-in|Early night']
 };
 const PK = Object.keys(PACKS);
+/* Difficulty is how close the two words are. Easy: clearly different, Mimics stand out.
+   Hard: near twins, Mimics blend in. Listed by the first word of each pair; any pair not listed is Medium. */
+const LEVELS = {
+  food: ['Pizza,Popcorn,Cheese,Salt,Wine,Donut,Chocolate,Steak,Salad,Cereal,Coconut,Vinegar,Olive,Marshmallow,Lollipop,Pretzel,Curry',
+    'Sushi,Butter,Ice cream,Lemon,Cupcake,Strawberry,Milkshake,Taco,Mayonnaise,Peach,Banana,Cucumber,Carrot,Water,Pepper,Bread,Chips,Brownie,Watermelon,Soup,Omelette,Potato'],
+  animals: ['Cat,Turtle,Giraffe,Bat,Snake,Dragon,Caterpillar',
+    'Crocodile,Frog,Bee,Butterfly,Mouse,Penguin,Octopus,Seal,Cheetah,Squirrel,Ant,Lizard,Crab,Goldfish,Donkey,Ostrich,Poodle,Hedgehog,Otter'],
+  places: ['Gym,Lighthouse,Office,Casino,Bank,Petrol station,Motorway,Greenhouse',
+    'Museum,Supermarket,Castle,Forest,Island,Hotel,Restaurant,Stadium,Church,Nightclub,Car park,Launderette,Bathroom,Village,Skyscraper,Balcony,Theme park,Campsite,Playground'],
+  things: ['Fork,Mirror,Camera,Balloon,Towel,Scarf,Hammer,Ladder,Bin,Dice,Whistle,Pyjamas',
+    'Pen,Phone,Glasses,Piano,Sofa,Fridge,Chair,Table,Clock,Headphones,Laptop,Jacket,Wallet,Cup,Plate,Sandal,Curtain,Torch,Paper,Brush'],
+  travel: ['Boat,Rocket,Lift,Passport,Tent,Tractor,Steering wheel,Pram,Speed bump,Sat nav',
+    'Bus,Train,Car,Canoe,Ferry,Sledge,Monorail,Petrol,Van,Yacht,Rickshaw,Train ticket,Gondola'],
+  people: ['Dentist,Pirate,Robot,Footballer,Caveman,Genie',
+    'Teacher,Wizard,Knight,Cowboy,Nanny,Princess,Elf,Ogre,Plumber,Postman,Waiter,Cashier,Mayor,Engineer,Artist,Monk,Zookeeper'],
+  play: ['Dancing,Camping,Fishing,Gardening,Baking,Reading,Pottery,Bird watching',
+    'Tennis,Skiing,Chess,Boxing,Yoga,Golf,Running,Painting,Basketball,Knitting,Hockey,Table tennis,Sailing,Karate,Fencing,Marathon,Video games,Crossword,Kayaking,Skydiving,Photography'],
+  nature: ['Sun,Sand,Cave,Ocean,Cactus,Ice,Fire,Rainbow,Star',
+    'River,Thunder,Rose,Iceberg,Valley,Oak,Snowflake,Frost,Tornado,Comet,Galaxy,Swamp,Puddle,Diamond,Avalanche,Wave'],
+  life: ['Homework,Haircut,Easter,Laughing,Traffic jam,Surprise party,Diet,Power cut',
+    'Breakfast,Holiday,Dream,Selfie,Baby shower,Morning,Lunch,Shower,Nap,Sneeze,Headache,Shopping,Proposal,Promotion,Parade,Email,First day at school,Lie-in']
+};
 const PAIRS = {};
-for (const k of PK) PAIRS[k] = PACKS[k][1].split(',').map(s => s.split('|'));
+for (const k of PK) {
+  const [e, h] = LEVELS[k].map(x => new Set(x.split(',')));
+  PAIRS[k] = PACKS[k][1].split(',').map(s => { const [a, b] = s.split('|'); return [a, b, e.has(a) ? 1 : h.has(a) ? 3 : 2]; });
+}
+const LVN = ['Mixed', 'Easy', 'Medium', 'Hard'];
+const LVH = [
+  'Pairs of every difficulty, shuffled together.',
+  'The two words are clearly different, so Mimics stand out. Good for new players and kids.',
+  'Related words that share a few clues. The classic game.',
+  'The words are near twins, so Mimics blend right in. For sharp groups.'
+];
 
 const ROLE = {
   c: {n: 'Citizen', p: 'Citizens', col: '#7cc8ff'},
@@ -208,7 +250,7 @@ function fresh() {
   return {
     screen: 'setup',
     players: ['Alex', 'Sam', 'Jordan', 'Riley', 'Casey'].map(n => ({name: n, score: 0})),
-    cfg: {m: 1, b: 1, packs: PK.slice(), timer: 0, tell: false, custom: ''},
+    cfg: {m: 1, b: 1, packs: PK.slice(), timer: 0, tell: false, custom: '', lvl: 0},
     recent: [], sound: true, g: null, modal: null
   };
 }
@@ -249,10 +291,11 @@ function fixRoles() {
 }
 function pool() {
   const p = [];
-  for (const k of S.cfg.packs) p.push(...PAIRS[k]);
+  const lv = +S.cfg.lvl || 0;
+  for (const k of S.cfg.packs) p.push(...PAIRS[k].filter(x => !lv || x[2] === lv));
   for (const l of S.cfg.custom.split('\n')) {
     const a = l.split(/[\/|,]/).map(x => x.trim()).filter(Boolean);
-    if (a.length >= 2 && nz(a[0]) !== nz(a[1])) p.push([a[0], a[1]]);
+    if (a.length >= 2 && nz(a[0]) !== nz(a[1])) p.push([a[0], a[1], 0]);
   }
   return p;
 }
@@ -372,8 +415,12 @@ function setup() {
     <p class="hint">Up to ${mx} impostor${mx > 1 ? 's' : ''} with ${n} players. <button class="link" data-a="sugg">Use suggested mix</button></p>
   </section>
   <section class="panel">
-    <h2>Word packs <span class="pill" id="pc">${pl} pairs</span></h2>
-    <div class="chips">${PK.map(k => { const on = c.packs.includes(k); return `<button class="chip${on ? ' on' : ''}" data-a="pack" data-k="${k}" aria-pressed="${on}">${PACKS[k][0]}</button>`; }).join('')}</div>
+    <h2>Words <span class="pill" id="pc">${pl} pairs</span></h2>
+    <h3 class="h3">Difficulty</h3>
+    <div class="seg" role="group" aria-label="Difficulty">${LVN.map((n, i) => `<button class="segb lv${i}${+c.lvl === i ? ' on' : ''}" data-a="lvl" data-l="${i}" aria-pressed="${+c.lvl === i}">${n}</button>`).join('')}</div>
+    <p class="hint">${LVH[+c.lvl || 0]}</p>
+    <h3 class="h3">Categories</h3>
+    <div class="chips">${PK.map(k => { const on = c.packs.includes(k), cn = PAIRS[k].filter(x => !+c.lvl || x[2] === +c.lvl).length; return `<button class="chip${on ? ' on' : ''}" data-a="pack" data-k="${k}" aria-pressed="${on}">${PACKS[k][0]}<span class="cn">${cn}</span></button>`; }).join('')}</div>
     <label class="lab" for="custom">Add your own pairs, one per line: citizens' word / mimics' word</label>
     <textarea id="custom" rows="3" placeholder="Netflix / YouTube">${esc(c.custom)}</textarea>
   </section>
@@ -496,7 +543,7 @@ function end() {
   const sorted = S.players.map((p, i) => ({p, i})).sort((a, b) => b.p.score - a.p.score);
   return `<section class="stage"><div class="trophy">${champs.map(i => av(i, g.roles[i] === 'b' ? 'b' : '')).join('')}</div>
       <h2 class="huge">${WIN[w][0]}</h2><p class="mut">${sub}</p>
-      <div class="words"><div><span>Citizens' word</span><b>${esc(g.cit)}</b></div><div><span>Mimics' word</span><b>${esc(g.mim)}</b></div></div></section>
+      <div class="words"><div><span>Citizens' word</span><b>${esc(g.cit)}</b></div><div><span>Mimics' word</span><b>${esc(g.mim)}</b></div></div>${g.lvl ? `<p class="mut">${LVN[g.lvl]} pair</p>` : ''}</section>
     <section class="panel"><h2>Who was who</h2><ul class="res">${S.players.map((p, i) => { const r = g.roles[i]; return `<li class="${g.alive[i] ? '' : 'out'}">${av(i, r === 'c' ? '' : r)}<span class="nm">${esc(p.name)}</span><span class="badge ${r}">${ROLE[r].n}</span><span class="pts">${g.gain[i] ? '+' + g.gain[i] : ''}</span></li>`; }).join('')}</ul></section>
     <section class="panel"><h2>Scoreboard</h2><div class="sb">${sorted.map(({p, i}) => `<div>${av(i)}<span><span class="nm">${esc(p.name)}</span><span class="tr"><i style="width:${Math.round(p.score / top * 100)}%"></i></span></span><span class="sc">${p.score}</span></div>`).join('')}</div>
       <p class="hint">Citizens score ${PTS.c} each when they win, Blanks ${PTS.b}, Mimics ${PTS.m}.</p></section>
@@ -562,14 +609,15 @@ function startGame() {
   for (let k = 0; k < S.cfg.m; k++) roles[idx[k]] = 'm';
   for (let k = 0; k < S.cfg.b; k++) roles[idx[S.cfg.m + k]] = 'b';
   const all = pool();
-  let fresh = all.filter(p => !S.recent.includes(p.join('|')));
+  const key = p => p[0] + '|' + p[1];
+  let fresh = all.filter(p => !S.recent.includes(key(p)));
   if (!fresh.length) { S.recent = []; fresh = all; }
   const pr = fresh[rnd(fresh.length)];
-  S.recent.push(pr.join('|'));
+  S.recent.push(key(pr));
   S.recent = S.recent.slice(-Math.min(60, Math.floor(all.length * .7)));
   const flip = Math.random() < .5;
   S.g = {
-    cit: flip ? pr[1] : pr[0], mim: flip ? pr[0] : pr[1], roles, alive: Array(n).fill(true),
+    cit: flip ? pr[1] : pr[0], mim: flip ? pr[0] : pr[1], lvl: pr[2] || 0, roles, alive: Array(n).fill(true),
     deal: 0, shown: false, order: [], spk: 0, round: 1, elim: null, res: null, gres: null, guess: '',
     tLeft: +S.cfg.timer, run: false, gain: Array(n).fill(0), fin: false
   };
@@ -660,6 +708,7 @@ function act(a, d) {
       break;
     }
     case 'sugg': suggest(); break;
+    case 'lvl': S.cfg.lvl = +d.l; break;
     case 'pack': { const k = d.k, p = S.cfg.packs; S.cfg.packs = p.includes(k) ? p.filter(x => x !== k) : p.concat(k); break; }
     case 'start': case 'again': startGame(); break;
     case 'show': g.shown = true; sfx.flip(); break;
