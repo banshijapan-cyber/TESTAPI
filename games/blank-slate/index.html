@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blank Slate</title>
+<meta name="claude:search" content="Blank Slate is a pass-and-play party word game for 3 to 20 players sharing one phone. Most players secretly get the same word, the Mimics get a similar word and the Blank gets none; everyone gives one-word clues, then the group votes out who they suspect. Colourful blob characters under a string of party lights on a deep indigo night ground. A social deduction game in the same genre as Undercover, Spyfall or Werewolf.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1e1646;--line:#3d3283;--text:#f6f3ff;--mut:#c2b9ec;--ink:#1e1646;--ink2:#5d5690;--soft:#f4f1fc;--edge:#e4e0f5;--acc:#ff6b5b;--accd:#c93a2d;--acc2:#ffc93c}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse 70% 45% at 50% 22%,#33267a 0%,#1e1646 70%) fixed,var(--bg);color:var(--text);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;font-family:inherit}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+header{position:relative;padding:64px max(16px,env(safe-area-inset-left,0px)) 6px}
+#lights{position:absolute;left:0;top:0;width:100%;height:72px;pointer-events:none}
+.tb{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:center;gap:6px 8px;max-width:640px;margin:0 auto}
+.tb h1{grid-column:1/-1;grid-row:2}
+.tb .r{display:flex;gap:6px}
+h1{font:700 clamp(36px,9vw,52px)/1.05 Fredoka,system-ui,sans-serif;margin:0;text-align:center;text-shadow:0 3px 0 #0005}
+.hb{white-space:nowrap;background:#ffffff17;color:var(--text);border:0;border-radius:999px;min-height:44px;padding:0 14px;font:700 15px Nunito,sans-serif}
+.hb[hidden]{display:none}
+.sub{color:var(--mut);text-align:center;margin:6px auto 0;max-width:640px}
+main{max-width:640px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 56px;display:grid;gap:16px}
+.panel{background:#fff;color:var(--ink);border-radius:28px;padding:20px;box-shadow:0 18px 40px #0007}
+.panel h2{font:600 22px/1.2 Fredoka,sans-serif;margin:0 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{font:800 13px Nunito,sans-serif;background:#ff6b5b22;color:var(--accd);padding:3px 10px;border-radius:999px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.ph h2{margin:0}
+.av{display:block;width:44px;height:44px;flex:none;overflow:visible}
+.plist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.plist li{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:16px;padding:6px}
+.plist input{flex:1;border-color:transparent}
+.x{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:transparent;color:var(--ink2);font:600 26px/1 Fredoka,sans-serif}
+.x:hover{background:#e9e5f8}
+.role{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #ece9f7}
+.role:first-child{border:0;padding-top:0}
+.role .av{width:58px;height:58px}
+.rt{flex:1;display:grid}
+.rt b{font:600 19px Fredoka,sans-serif}
+.rt span{color:var(--ink2);font-size:15px;line-height:1.35}
+.ctr{display:flex;align-items:center;gap:6px}
+.ctr output{font:700 26px Fredoka,sans-serif;min-width:30px;text-align:center}
+.sq{width:44px;height:44px;border-radius:14px;border:0;background:#ece9f7;color:var(--ink);font:700 24px/1 Fredoka,sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--edge);background:#fff;color:var(--ink);font:700 15px Nunito,sans-serif}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.lab{display:block;margin:16px 0 6px;font-weight:700;font-size:15px}
+input,textarea,select{font:16px Nunito,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--edge);border-radius:12px;min-height:44px;padding:8px 12px;width:100%}
+textarea{resize:vertical}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;font-weight:700}
+.row+.row{border-top:1px solid #ece9f7}
+.row select{width:auto}
+.sw{appearance:none;-webkit-appearance:none;width:58px;height:34px;min-height:0;border-radius:999px;background:#ddd8f0;border:0;position:relative;padding:0;flex:none;cursor:pointer}
+.sw::after{content:'';position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px #0004}
+.sw:checked{background:var(--acc)}
+.sw:checked::after{left:28px}
+.hint{color:var(--ink2);font-size:15px;margin:10px 0 0}
+.link{background:none;border:0;color:var(--accd);font:800 15px Nunito,sans-serif;text-decoration:underline;min-height:44px;padding:0 4px}
+.stage .link,.go .link{color:var(--acc2)}
+.btn{font:600 18px Fredoka,sans-serif;min-height:52px;border-radius:18px;border:0;background:var(--acc);color:#fff;box-shadow:0 5px 0 var(--accd);padding:0 22px;transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--accd)}
+.btn.alt{background:#fff;color:var(--ink);box-shadow:0 5px 0 #cfc8ef}
+.btn.ghost{background:transparent;color:var(--text);box-shadow:none;border:2px solid var(--line)}
+.btn.sm{min-height:44px;font-size:16px;padding:0 16px}
+.btn.ghost.sm,.panel .btn.sm{box-shadow:none}
+.btn.big{min-height:62px;font-size:22px;width:min(100%,400px)}
+.go{display:grid;gap:12px;justify-items:center}
+.stage{text-align:center;display:grid;justify-items:center;gap:10px;padding-top:4px}
+.stage p{margin:0}
+.hero .av{width:min(46vw,190px);height:auto}
+.big{font:600 clamp(26px,6.5vw,36px)/1.1 Fredoka,sans-serif;margin:0}
+.huge{font:700 clamp(38px,10vw,58px)/1.02 Fredoka,sans-serif;margin:0}
+.kick{font-weight:800;color:var(--acc2)}
+.mut{color:var(--mut)}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#ffffff2e}
+.dots i.on{background:var(--acc2)}
+.card{width:min(100%,400px);background:#fff;color:var(--ink);border-radius:28px;padding:28px 22px;box-shadow:0 8px 0 #cfc8ef,0 26px 50px #0009;animation:flip .45s ease-out;display:grid;gap:6px}
+.card .lbl{font-weight:800;color:var(--ink2)}
+.card .word{font:700 clamp(40px,11vw,60px)/1.02 Fredoka,sans-serif;color:var(--acc);overflow-wrap:anywhere;margin:4px 0 6px}
+.card.blank{background:repeating-linear-gradient(135deg,#fff 0 16px,#f4f1fc 16px 32px)}
+.card.blank .word{color:var(--ink)}
+.card .note{background:#ff6b5b1c;color:var(--accd);font-weight:800;border-radius:12px;padding:8px 10px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.bar h2{font:600 26px/1.1 Fredoka,sans-serif;margin:0}
+.bar .pill{background:#ffffff1c;color:var(--text)}
+.spot{background:#fff;color:var(--ink);border-radius:28px;padding:24px 20px;display:grid;justify-items:center;gap:8px;text-align:center;box-shadow:0 18px 40px #0007}
+.spot .av{width:150px;height:150px}
+.spot p{margin:0;color:var(--ink2);max-width:36ch}
+.spot .btn{margin-top:8px}
+.order{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.order li{display:flex;align-items:center;gap:6px;background:#ffffff14;border-radius:999px;padding:4px 14px 4px 4px;font-weight:800}
+.order .av{width:34px;height:34px}
+.order li.done{opacity:.55}
+.order li.now{background:var(--acc)}
+.outs{color:var(--mut);text-align:center;margin:0;font-size:15px}
+.foot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.clock{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:4px}
+#clk{font:700 46px/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+#clk.low{color:var(--accd)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.pcard{background:#fff;color:var(--ink);border:0;border-radius:22px;padding:14px 8px 12px;display:grid;justify-items:center;gap:6px;font:800 17px Nunito,sans-serif;box-shadow:0 5px 0 #cfc8ef;transition:transform .12s;overflow-wrap:anywhere}
+.pcard:hover{transform:translateY(-3px)}
+.pcard .av{width:84px;height:84px}
+.hero.pop{animation:pop .6s ease-out}
+.words{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:min(100%,440px);margin-top:6px}
+.words div{background:#ffffff14;border-radius:18px;padding:12px;display:grid}
+.words span{color:var(--mut);font-size:14px}
+.words b{font:600 24px/1.15 Fredoka,sans-serif;overflow-wrap:anywhere}
+.trophy{display:flex;justify-content:center;flex-wrap:wrap;padding:0 10px}
+.trophy .av{width:96px;height:96px;margin:0 -6px;animation:hop 1.2s ease-in-out infinite}
+.trophy .av:nth-child(2n){animation-delay:.3s}
+.res{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.res li{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-radius:16px;background:var(--soft)}
+.res .nm{flex:1;font-weight:800;overflow-wrap:anywhere}
+.res li.out .nm{text-decoration:line-through;color:var(--ink2)}
+.badge{font:800 13px Nunito,sans-serif;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.badge.c{background:#4cb3ff2e;color:#11609e}
+.badge.m{background:#ff6b5b26;color:#b8332a}
+.badge.b{background:#1e16461a;color:var(--ink)}
+.pts{font:700 18px Fredoka,sans-serif;color:#178a55;min-width:36px;text-align:right}
+.sb{display:grid;gap:10px}
+.sb>div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px}
+.sb .nm{font-weight:800;display:block;margin-bottom:3px;overflow-wrap:anywhere}
+.sb .tr{display:block;height:12px;background:#ece9f7;border-radius:99px;overflow:hidden}
+.sb .tr i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.sb .sc{font:700 22px Fredoka,sans-serif}
+.sb>div:first-child .tr i{background:var(--acc2)}
+.gform{display:grid;gap:12px;width:min(100%,400px);margin-top:6px}
+.gform input{font:600 22px Fredoka,sans-serif;text-align:center;min-height:60px;border-radius:18px}
+#modal{position:fixed;inset:0;z-index:10;display:grid;place-items:end center}
+#modal[hidden]{display:none}
+.scrim{position:absolute;inset:0;background:#0b0820d0}
+.sheet{position:relative;background:#fff;color:var(--ink);width:min(100%,540px);max-height:90vh;overflow:auto;border-radius:28px 28px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));animation:up .25s ease-out}
+.sheet h2{font:600 26px/1.15 Fredoka,sans-serif;margin:0 0 8px}
+.sheet h3{font:600 19px Fredoka,sans-serif;margin:16px 0 4px}
+.sheet p,.sheet li{color:#3a3466}
+.sheet ul{padding-left:20px;margin:6px 0}
+.sheet .pcard{background:var(--soft);box-shadow:none}
+.sheet .card{box-shadow:none;border:2px solid var(--edge);width:100%;animation:none;text-align:center;margin-top:8px}
+.sheet .hero{display:grid;justify-items:center}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts .btn{flex:1 1 140px;box-shadow:none}
+.acts .btn.alt{background:#ece9f7}
+@media(min-width:620px){#modal{place-items:center}.sheet{border-radius:28px}}
+@keyframes flip{from{transform:perspective(900px) rotateY(80deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{0%{transform:scale(.3) rotate(-12deg)}65%{transform:scale(1.1) rotate(4deg)}to{transform:none}}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes tw{0%,100%{opacity:.85}50%{opacity:.25}}
+.glow{animation:tw 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <svg id="lights" aria-hidden="true" preserveAspectRatio="xMidYMin slice" viewBox="0 0 1200 72"></svg>
+  <div class="tb">
+    <div><button class="hb" data-a="rules">How to play</button></div>
+    <h1>Blank Slate</h1>
+    <div class="r"><button class="hb" id="snd" data-a="sound" aria-label="Sound">Sound on</button><button class="hb" id="quit" data-a="quit" hidden>Quit</button></div>
+  </div>
+  <p class="sub" id="sub">The secret-word party game for 3 to 20 players, played on one phone.</p>
+</header>
+<main id="app"></main>
+<div id="modal" hidden></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const app = $('#app'), modalEl = $('#modal');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const INK = '#1e1646';
+const PAL = ['#ff6b5b','#ffc93c','#4cb3ff','#b48cff','#ff8fc7','#ff9a3c','#2ec4c9','#c6e05a','#ff5e8a','#5b7cff','#e8b98a','#7fe0c4'];
+
+/* Word packs: each entry is a pair of close-but-different words. */
+const PACKS = {
+  food: ['Food & drink', 'Coffee|Tea,Pizza|Burger,Sushi|Sashimi,Pancake|Waffle,Butter|Margarine,Honey|Jam,Ketchup|Mustard,Croissant|Bagel,Ice cream|Frozen yogurt,Popcorn|Crisps,Apple|Pear,Lemon|Lime,Orange juice|Lemonade,Noodles|Spaghetti,Cupcake|Muffin,Chocolate|Caramel,Cheese|Tofu,Soup|Stew,Hot dog|Sausage,Taco|Burrito,Milk|Yogurt,Strawberry|Raspberry,Salt|Sugar,Wine|Beer,Donut|Cookie,Rice|Couscous,Omelette|Scrambled eggs,Milkshake|Smoothie,Peanut|Almond,Mango|Papaya'],
+  animals: ['Animals', 'Cat|Dog,Lion|Tiger,Horse|Zebra,Dolphin|Shark,Owl|Eagle,Frog|Toad,Bee|Wasp,Penguin|Puffin,Rabbit|Hamster,Crocodile|Alligator,Butterfly|Moth,Wolf|Fox,Camel|Llama,Spider|Scorpion,Octopus|Squid,Duck|Goose,Mouse|Rat,Turtle|Snail,Parrot|Peacock,Bear|Panda,Giraffe|Elephant,Sheep|Goat,Monkey|Gorilla,Jellyfish|Starfish,Hedgehog|Porcupine'],
+  places: ['Places', 'Beach|Swimming pool,Library|Bookshop,Hospital|Pharmacy,Airport|Train station,Cinema|Theatre,Zoo|Aquarium,Gym|Spa,Museum|Art gallery,Supermarket|Market,School|University,Castle|Palace,Desert|Savanna,Forest|Jungle,Island|Peninsula,Hotel|Hostel,Restaurant|Café,Park|Garden,Mountain|Volcano,Prison|Police station,Stadium|Arena,Bakery|Butcher,Lighthouse|Harbour,Farm|Ranch,Office|Factory,Casino|Arcade'],
+  things: ['Everyday things', 'Pen|Pencil,Phone|Tablet,Umbrella|Raincoat,Pillow|Blanket,Fork|Chopsticks,Watch|Bracelet,Glasses|Sunglasses,Candle|Lamp,Mirror|Window,Backpack|Suitcase,Guitar|Violin,Piano|Keyboard,Scissors|Knife,Toothbrush|Hairbrush,Sock|Glove,Hat|Helmet,Key|Lock,Map|Compass,Camera|Binoculars,Book|Magazine,Sofa|Armchair,Fridge|Freezer,Shampoo|Soap,Ring|Necklace,Balloon|Kite'],
+  travel: ['Getting around', 'Bicycle|Scooter,Car|Taxi,Boat|Submarine,Plane|Helicopter,Train|Tram,Bus|Coach,Motorbike|Quad bike,Rocket|Satellite,Skateboard|Rollerblades,Canoe|Raft,Lift|Escalator,Passport|Ticket,Tent|Caravan,Ferry|Cruise ship,Hot-air balloon|Zeppelin'],
+  people: ['People & characters', 'Doctor|Nurse,Teacher|Professor,Chef|Baker,Pilot|Astronaut,Firefighter|Lifeguard,Actor|Singer,Police officer|Detective,Farmer|Gardener,Dentist|Barber,Magician|Clown,Pirate|Ninja,Vampire|Zombie,King|President,Wizard|Witch,Ghost|Skeleton,Robot|Alien,Mermaid|Fairy,Knight|Samurai,Cowboy|Sheriff,Grandma|Aunt'],
+  play: ['Sport & hobbies', 'Football|Rugby,Tennis|Badminton,Swimming|Diving,Skiing|Snowboarding,Chess|Draughts,Boxing|Wrestling,Yoga|Pilates,Golf|Mini golf,Running|Walking,Dancing|Singing,Painting|Drawing,Camping|Picnic,Karaoke|Concert,Bowling|Billiards,Basketball|Volleyball,Cycling|Skating,Fishing|Surfing,Puzzle|Board game,Knitting|Sewing,Photography|Filming'],
+  nature: ['Nature & sky', 'Sun|Moon,Rain|Snow,River|Lake,Thunder|Lightning,Rainbow|Sunset,Rose|Tulip,Tree|Bush,Sand|Mud,Cloud|Fog,Star|Planet,Fire|Lava,Wind|Storm,Waterfall|Fountain,Cave|Tunnel,Iceberg|Glacier,Earthquake|Tsunami,Shell|Pebble,Leaf|Petal'],
+  life: ['Moments & events', 'Birthday|Wedding,Christmas|New Year,Halloween|Carnival,Breakfast|Brunch,Holiday|Weekend,Homework|Exam,Dream|Nightmare,First date|Job interview,Sleepover|Camping trip,Hug|Kiss,Selfie|Portrait,Lottery|Bingo,Graduation|Retirement,Road trip|Flight,Haircut|Shave']
+};
+const PK = Object.keys(PACKS);
+const PAIRS = {};
+for (const k of PK) PAIRS[k] = PACKS[k][1].split(',').map(s => s.split('|'));
+
+const ROLE = {
+  c: {n: 'Citizen', p: 'Citizens', col: '#7cc8ff'},
+  m: {n: 'Mimic', p: 'Mimics', col: '#ff8a7d'},
+  b: {n: 'Blank', p: 'Blanks', col: '#ffffff'}
+};
+const PTS = {c: 2, m: 10, b: 6};
+const KEY = 'blankslate-v1';
+
+let S;
+function fresh() {
+  return {
+    screen: 'setup',
+    players: ['Alex', 'Sam', 'Jordan', 'Riley', 'Casey'].map(n => ({name: n, score: 0})),
+    cfg: {m: 1, b: 1, packs: PK.slice(), timer: 0, tell: false, custom: ''},
+    recent: [], sound: true, g: null, modal: null
+  };
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (d && Array.isArray(d.players) && d.players.length >= 3) {
+      S.players = d.players.map(p => ({name: String(p.name || ''), score: +p.score || 0}));
+      S.cfg = Object.assign(S.cfg, d.cfg || {});
+      S.cfg.packs = (S.cfg.packs || []).filter(k => PK.includes(k));
+      S.sound = d.sound !== false;
+      S.recent = Array.isArray(d.recent) ? d.recent : [];
+    }
+  } catch (e) {}
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({players: S.players, cfg: S.cfg, sound: S.sound, recent: S.recent})); } catch (e) {}
+}
+
+/* ---------- helpers ---------- */
+const rnd = n => Math.floor(Math.random() * n);
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const fmt = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+const name = i => S.players[i].name;
+const nz = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '').replace(/(es|s)$/, '');
+const maxImp = n => Math.max(1, Math.ceil(n / 2) - 1);
+function suggest() {
+  const n = S.players.length;
+  S.cfg.m = n <= 6 ? 1 : n <= 9 ? 2 : n <= 13 ? 3 : 4;
+  S.cfg.b = n < 5 ? 0 : n <= 13 ? 1 : 2;
+  fixRoles();
+}
+function fixRoles() {
+  const c = S.cfg, mx = maxImp(S.players.length);
+  c.m = Math.max(0, Math.min(c.m, mx));
+  c.b = Math.max(0, Math.min(c.b, mx - c.m));
+  if (c.m + c.b < 1) c.m = 1;
+}
+function pool() {
+  const p = [];
+  for (const k of S.cfg.packs) p.push(...PAIRS[k]);
+  for (const l of S.cfg.custom.split('\n')) {
+    const a = l.split(/[\/|,]/).map(x => x.trim()).filter(Boolean);
+    if (a.length >= 2 && nz(a[0]) !== nz(a[1])) p.push([a[0], a[1]]);
+  }
+  return p;
+}
+
+/* ---------- sound ---------- */
+let ac = null;
+function tone(f, d = .12, type = 'sine', v = .14, delay = 0) {
+  if (!S.sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + delay, o = ac.createOscillator(), gn = ac.createGain();
+    o.type = type; o.frequency.value = f;
+    gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+  } catch (e) {}
+}
+const sfx = {
+  tap: () => tone(560, .06, 'triangle', .07),
+  flip: () => { tone(420, .08, 'triangle'); tone(720, .12, 'triangle', .12, .07); },
+  out: () => { tone(330, .18, 'sawtooth', .06); tone(220, .3, 'sawtooth', .06, .16); },
+  win: () => [523, 659, 784, 1047].forEach((f, k) => tone(f, .28, 'triangle', .13, k * .12)),
+  lose: () => [392, 330, 262].forEach((f, k) => tone(f, .3, 'triangle', .12, k * .16)),
+  buzz: () => tone(150, .5, 'square', .07)
+};
+
+/* ---------- characters ---------- */
+let uid = 0;
+function av(i, look = '') {
+  const blank = look === 'b';
+  const col = blank ? '#f6f4fd' : PAL[i % PAL.length];
+  const sh = i % 4, ey = Math.floor(i / 4) % 4, de = (i * 7 + 3) % 5, mo = (i + ey) % 3, id = 'k' + (uid++);
+  const st = `stroke="${INK}" stroke-width="3" stroke-linejoin="round"`;
+  const body = [
+    '<circle cx="50" cy="56" r="32"/>',
+    '<ellipse cx="50" cy="55" rx="29" ry="35"/>',
+    '<rect x="18" y="24" width="64" height="62" rx="24"/>',
+    '<path d="M50 21C77 21 86 42 84 61C82 80 68 90 50 90C32 90 18 80 16 61C14 42 23 21 50 21Z"/>'
+  ][sh];
+  const top = sh === 1 ? 20 : 24;
+  let back = '', deco = '';
+  if (!blank) {
+    if (de === 1) deco = `<path d="M50 ${top + 1}Q52 ${top - 10} 58 ${top - 15}" fill="none" ${st} stroke-linecap="round"/><circle cx="59" cy="${top - 17}" r="5" fill="${PAL[(i + 3) % 12]}" ${st} stroke-width="2.5"/>`;
+    if (de === 2) back = `<circle cx="27" cy="${top + 8}" r="10" fill="${col}" ${st}/><circle cx="73" cy="${top + 8}" r="10" fill="${col}" ${st}/><circle cx="27" cy="${top + 8}" r="4.5" fill="#ff8fc7"/><circle cx="73" cy="${top + 8}" r="4.5" fill="#ff8fc7"/>`;
+    if (de === 3) deco = `<path d="M41 ${top + 3}Q42 ${top - 9} 48 ${top}Q51 ${top - 12} 55 ${top}Q60 ${top - 8} 60 ${top + 4}" fill="${col}" ${st}/>`;
+    if (de === 4) deco = `<path d="M45 ${top + 3}L50 ${top - 12}L55 ${top + 3}Z" fill="#ffc93c" ${st}/>`;
+  }
+  let face = '';
+  if (blank) {
+    face = '<text x="50" y="68" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="34" fill="#c9c2e6">?</text>';
+  } else if (look === 'out') {
+    face = `<path d="M35 48l10 10M45 48l-10 10M55 48l10 10M65 48l-10 10M43 72h14" ${st} stroke-linecap="round"/>`;
+  } else {
+    const pupil = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x + r * .4}" cy="${y - r * .45}" r="${r * .35}" fill="#fff"/>`;
+    if (look === 'm') {
+      face = `<path d="M22 46Q50 38 78 46L78 61Q50 54 22 61Z" fill="${INK}"/><ellipse cx="39" cy="52" rx="7" ry="4.5" fill="#fff"/><ellipse cx="61" cy="52" rx="7" ry="4.5" fill="#fff"/>${pupil(40, 52, 2.6)}${pupil(62, 52, 2.6)}`;
+    } else if (ey === 0) {
+      face = `<circle cx="39" cy="53" r="7.5" fill="#fff" ${st} stroke-width="2"/><circle cx="61" cy="53" r="7.5" fill="#fff" ${st} stroke-width="2"/>${pupil(40.5, 54, 3.6)}${pupil(62.5, 54, 3.6)}`;
+    } else if (ey === 1) {
+      face = `<circle cx="50" cy="51" r="12" fill="#fff" ${st} stroke-width="2.5"/>${pupil(52, 52, 5.5)}`;
+    } else if (ey === 2) {
+      face = `<path d="M33 54Q39 48 45 54M55 54Q61 48 67 54" fill="none" ${st} stroke-linecap="round"/>`;
+    } else {
+      face = `<circle cx="38" cy="53" r="8.5" fill="#ffffffaa" ${st}/><circle cx="62" cy="53" r="8.5" fill="#ffffffaa" ${st}/><path d="M46.5 53h7" ${st}/>${pupil(38, 54, 3)}${pupil(62, 54, 3)}`;
+    }
+    face += '<circle cx="29" cy="64" r="4.5" fill="#ff5e8a" opacity=".35"/><circle cx="71" cy="64" r="4.5" fill="#ff5e8a" opacity=".35"/>';
+    face += [
+      `<path d="M41 68Q50 77 59 68" fill="none" ${st} stroke-linecap="round"/>`,
+      `<ellipse cx="50" cy="71" rx="6" ry="4.8" fill="${INK}"/><ellipse cx="50" cy="73" rx="3.5" ry="1.8" fill="#ff8fa3"/>`,
+      `<path d="M43 70Q52 74 59 66" fill="none" ${st} stroke-linecap="round"/>`
+    ][look === 'c' ? 0 : mo];
+  }
+  return `<svg viewBox="0 0 100 100" class="av" aria-hidden="true"><defs><clipPath id="${id}">${body}</clipPath></defs>` +
+    `<ellipse cx="50" cy="95" rx="27" ry="4" fill="#000" opacity=".28"/>${back}` +
+    `<g fill="${col}" ${st}${blank ? ' stroke-dasharray="6 5"' : ''}>${body}</g>` +
+    `<g clip-path="url(#${id})"><ellipse cx="76" cy="82" rx="44" ry="36" fill="${INK}" opacity=".15"/><ellipse cx="35" cy="37" rx="10" ry="5.5" fill="#fff" opacity=".55" transform="rotate(-35 35 37)"/></g>` +
+    `${deco}${face}</svg>`;
+}
+
+/* ---------- party lights ---------- */
+{
+  const cols = ['#ff6b5b', '#ffc93c', '#4cb3ff', '#ff8fc7', '#7fe0c4', '#b48cff'];
+  let wire = 'M-20 6', bulbs = '';
+  for (let s = 0; s < 4; s++) { const x0 = -20 + s * 310; wire += ` Q${x0 + 155} 62 ${x0 + 310} 6`; }
+  let k = 0;
+  for (let x = 20; x < 1200; x += 46) {
+    const s = Math.floor((x + 20) / 310), t = ((x + 20) - s * 310) / 310;
+    const y = (1 - t) * (1 - t) * 6 + 2 * (1 - t) * t * 62 + t * t * 6;
+    const c = cols[k % cols.length];
+    bulbs += `<circle cx="${x}" cy="${y + 12}" r="17" fill="url(#gl${k % cols.length})" class="glow" style="animation-delay:${(k * .37) % 2.4}s"/>` +
+      `<rect x="${x - 3.5}" y="${y - 1}" width="7" height="7" rx="1.5" fill="#4a4270"/><ellipse cx="${x}" cy="${y + 13}" rx="6" ry="8" fill="${c}"/><ellipse cx="${x - 2}" cy="${y + 10}" rx="1.8" ry="3" fill="#fff" opacity=".6"/>`;
+    k++;
+  }
+  const defs = cols.map((c, j) => `<radialGradient id="gl${j}"><stop offset="0" stop-color="${c}" stop-opacity=".7"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('');
+  $('#lights').innerHTML = `<defs>${defs}</defs><path d="${wire}" fill="none" stroke="#5a5190" stroke-width="2"/>${bulbs}`;
+}
+
+/* ---------- screens ---------- */
+function roleRow(r, count, desc, adj) {
+  const ex = r === 'c' ? 2 : r === 'm' ? 0 : 5;
+  const b = (a, s) => `<button class="sq" data-a="${a}" data-r="${r}" aria-label="${a === 'inc' ? 'More' : 'Fewer'} ${ROLE[r].p}">${s}</button>`;
+  return `<div class="role">${av(ex, r === 'c' ? '' : r)}<div class="rt"><b>${ROLE[r].p}</b><span>${desc}</span></div>` +
+    `<div class="ctr">${adj ? b('dec', '−') : ''}<output aria-label="${ROLE[r].p}">${count}</output>${adj ? b('inc', '+') : ''}</div></div>`;
+}
+
+function setup() {
+  const n = S.players.length, c = S.cfg, mx = maxImp(n), pl = pool().length;
+  return `
+  <section class="panel">
+    <div class="ph"><h2>Players <span class="pill">${n}</span></h2><button class="btn sm alt" data-a="addp" ${n >= 20 ? 'disabled' : ''}>Add player</button></div>
+    <ul class="plist">${S.players.map((p, i) => `<li>${av(i)}<input id="p-${i}" data-i="${i}" value="${esc(p.name)}" maxlength="16" autocomplete="off" aria-label="Player ${i + 1} name"><button class="x" data-a="delp" data-i="${i}" aria-label="Remove ${esc(p.name)}" ${n <= 3 ? 'disabled' : ''}>×</button></li>`).join('')}</ul>
+  </section>
+  <section class="panel">
+    <h2>Roles</h2>
+    ${roleRow('c', n - c.m - c.b, 'Share the secret word. Find and vote out everyone who doesn’t.', false)}
+    ${roleRow('m', c.m, 'Get a similar word, and don’t know they’re different. Survive to win.', true)}
+    ${roleRow('b', c.b, 'Get no word at all. Bluff, and if caught, guess the word to win.', true)}
+    <p class="hint">Up to ${mx} impostor${mx > 1 ? 's' : ''} with ${n} players. <button class="link" data-a="sugg">Use suggested mix</button></p>
+  </section>
+  <section class="panel">
+    <h2>Word packs <span class="pill" id="pc">${pl} pairs</span></h2>
+    <div class="chips">${PK.map(k => { const on = c.packs.includes(k); return `<button class="chip${on ? ' on' : ''}" data-a="pack" data-k="${k}" aria-pressed="${on}">${PACKS[k][0]}</button>`; }).join('')}</div>
+    <label class="lab" for="custom">Add your own pairs, one per line: citizens' word / mimics' word</label>
+    <textarea id="custom" rows="3" placeholder="Netflix / YouTube">${esc(c.custom)}</textarea>
+  </section>
+  <section class="panel">
+    <h2>Options</h2>
+    <label class="row" for="timer"><span>Discussion timer</span><select id="timer">${[0, 60, 90, 120, 180].map(t => `<option value="${t}"${+c.timer === t ? ' selected' : ''}>${t ? fmt(t) : 'Off'}</option>`).join('')}</select></label>
+    <label class="row" for="tell"><span>Tell Mimics they're Mimics</span><input type="checkbox" id="tell" class="sw"${c.tell ? ' checked' : ''}></label>
+  </section>
+  <div class="go"><button class="btn big" id="startbtn" data-a="start"${pl ? '' : ' disabled'}>Start game</button></div>`;
+}
+
+function deal() {
+  const g = S.g, n = S.players.length, i = g.deal, r = g.roles[i];
+  const dots = `<div class="dots" aria-label="${i} of ${n} players have seen their card">${S.players.map((_, k) => `<i class="${k < i ? 'on' : ''}"></i>`).join('')}</div>`;
+  if (!g.shown) {
+    return `<section class="stage"><p class="kick">Card ${i + 1} of ${n}</p><div class="hero">${av(i)}</div>
+      <h2 class="big">Pass the phone to ${esc(name(i))}</h2><p class="mut">Make sure nobody else can see the screen.</p>
+      <button class="btn big" data-a="show">I'm ${esc(name(i))}: show my word</button>${dots}</section>`;
+  }
+  const nx = i + 1 < n ? `Hide it and pass to ${esc(name(i + 1))}` : 'Hide it and start the game';
+  return `<section class="stage">${wordCard(i, r)}<button class="btn big alt" data-a="hide" style="margin-top:14px">${nx}</button>${dots}</section>`;
+}
+
+function wordCard(i, r) {
+  const g = S.g;
+  if (r === 'b') {
+    return `<div class="card blank"><p class="lbl">${esc(name(i))}, you are the</p><p class="word">Blank</p>
+      <p>No word for you. Listen to the clues, blend in, and if you're voted out, guess the citizens' word to steal the win.</p></div>`;
+  }
+  const w = r === 'c' ? g.cit : g.mim;
+  const note = r === 'm' && S.cfg.tell
+    ? '<p class="note">You’re a Mimic: everyone else has a slightly different word.</p>'
+    : '<p>Remember it, and never say it out loud.</p>';
+  return `<div class="card"><p class="lbl">${esc(name(i))}, your word is</p><p class="word">${esc(w)}</p>${note}</div>`;
+}
+
+function hiding() {
+  const g = S.g; let m = 0, b = 0;
+  g.roles.forEach((r, i) => { if (g.alive[i]) { if (r === 'm') m++; if (r === 'b') b++; } });
+  const parts = [];
+  if (m) parts.push(`${m} Mimic${m > 1 ? 's' : ''}`);
+  if (b) parts.push(`${b} Blank${b > 1 ? 's' : ''}`);
+  return 'Still hiding: ' + parts.join(' and ');
+}
+
+function outs() {
+  const o = S.players.map((p, i) => S.g.alive[i] ? null : esc(p.name)).filter(Boolean);
+  return o.length ? `<p class="outs">Out: ${o.join(', ')}</p>` : '';
+}
+
+function clues() {
+  const g = S.g, o = g.order, done = g.spk >= o.length;
+  let spot;
+  if (!done) {
+    const i = o[g.spk];
+    spot = `<div class="spot"><div class="hero">${av(i)}</div><h2 class="big">${esc(name(i))}'s turn</h2>
+      <p>Say one word or a short clue about your word. Not too obvious, not too vague.</p>
+      <button class="btn big" data-a="nextspk">${g.spk === o.length - 1 ? 'Done: everyone has spoken' : 'Clue given: next player'}</button></div>`;
+  } else {
+    const t = S.cfg.timer ? `<div class="clock"><span id="clk"${g.tLeft <= 10 ? ' class="low"' : ''}>${fmt(g.tLeft)}</span><button class="btn sm alt" data-a="clock">${g.run ? 'Pause' : g.tLeft < S.cfg.timer && g.tLeft > 0 ? 'Resume' : g.tLeft <= 0 ? 'Restart timer' : 'Start timer'}</button></div>` : '';
+    spot = `<div class="spot"><h2 class="big">Talk it out</h2><p>Whose clue didn't fit? Argue, accuse, defend. Then agree on one player to vote out.</p>${t}
+      <button class="btn big" data-a="tovote">Go to the vote</button></div>`;
+  }
+  return `<div class="bar"><h2>Round ${g.round}</h2><span class="pill">${hiding()}</span></div>${spot}
+    <ol class="order" aria-label="Speaking order">${o.map((i, k) => `<li class="${k < g.spk ? 'done' : k === g.spk ? 'now' : ''}">${av(i)}<span>${esc(name(i))}</span></li>`).join('')}</ol>
+    ${outs()}
+    <div class="foot"><button class="btn ghost sm" data-a="peek">Forgot your word?</button>${done ? '' : '<button class="btn ghost sm" data-a="tovote">Skip to the vote</button>'}</div>`;
+}
+
+function vote() {
+  const g = S.g, al = g.alive.map((a, i) => a ? i : -1).filter(i => i >= 0);
+  return `<div class="bar"><h2>Round ${g.round}: the vote</h2><span class="pill">${hiding()}</span></div>
+    <p class="mut">On three, everyone points at a suspect. Tap the player with the most votes. In a tie, the tied players give one more clue and you vote again.</p>
+    <div class="grid">${al.map(i => `<button class="pcard" data-a="pick" data-i="${i}">${av(i)}<span>${esc(name(i))}</span></button>`).join('')}</div>
+    ${outs()}
+    <div class="foot"><button class="btn ghost sm" data-a="back">Back to the clues</button></div>`;
+}
+
+function reveal() {
+  const g = S.g, i = g.elim, r = g.roles[i];
+  const w = r === 'c' ? g.cit : r === 'm' ? g.mim : null;
+  const btn = r === 'b'
+    ? `<button class="btn big" data-a="toguess">${esc(name(i))}, make your guess</button>`
+    : `<button class="btn big" data-a="cont">${g.res ? 'See who won' : 'Start round ' + (g.round + 1)}</button>`;
+  return `<section class="stage"><div class="hero pop">${av(i, r)}</div><p class="kick">${esc(name(i))} was</p>
+    <h2 class="huge" style="color:${ROLE[r].col}">a ${ROLE[r].n}</h2>
+    <p class="mut">${w ? `Their word was <b style="color:#fff">${esc(w)}</b>.` : 'They never had a word.'}</p>
+    ${r === 'c' ? '<p class="mut">Ouch. An innocent citizen is out.</p>' : r === 'm' ? '<p class="mut">Caught one. Nice work.</p>' : '<p class="mut">Caught! But the Blank gets one last chance.</p>'}
+    ${btn}</section>`;
+}
+
+function guess() {
+  const g = S.g, i = g.elim;
+  if (g.gres == null) {
+    return `<section class="stage"><div class="hero">${av(i, 'b')}</div><h2 class="big">Last chance, ${esc(name(i))}</h2>
+      <p class="mut">Type the citizens' word. Get it right and you win the game on the spot.</p>
+      <form id="gf" class="gform" autocomplete="off"><label for="guess" class="mut">Your guess</label><input id="guess" autocapitalize="off" spellcheck="false" placeholder="Their word is…" required><button class="btn big">Lock it in</button></form></section>`;
+  }
+  const ok = g.gres;
+  return `<section class="stage"><div class="hero pop">${av(i, ok ? 'b' : 'out')}</div>
+    <h2 class="huge" style="color:${ok ? 'var(--acc2)' : '#fff'}">${ok ? 'Spot on!' : 'Not quite'}</h2>
+    <p class="mut">${esc(name(i))} guessed <b style="color:#fff">${esc(g.guess)}</b>. ${ok ? `The word was ${esc(g.cit)}.` : 'The game goes on.'}</p>
+    <button class="btn big" data-a="cont">${g.res ? 'See who won' : 'Start round ' + (g.round + 1)}</button></section>`;
+}
+
+const WIN = {
+  c: ['Citizens win!', 'Every impostor was caught.'],
+  m: ['Mimics win!', 'They blended in until only one citizen was left.'],
+  b: ['The Blank wins!', ''],
+  mb: ['Impostors win!', 'They hid until only one citizen was left.']
+};
+const WROLES = {c: ['c'], m: ['m'], b: ['b'], mb: ['m', 'b']};
+
+function end() {
+  const g = S.g, w = g.res, wr = WROLES[w];
+  let sub = WIN[w][1];
+  if (w === 'b') sub = g.gres ? `${esc(name(g.elim))} guessed the secret word.` : 'The Blank hid until only one citizen was left.';
+  const champs = S.players.map((_, i) => i).filter(i => wr.includes(g.roles[i])).slice(0, 6);
+  const top = Math.max(1, ...S.players.map(p => p.score));
+  const sorted = S.players.map((p, i) => ({p, i})).sort((a, b) => b.p.score - a.p.score);
+  return `<section class="stage"><div class="trophy">${champs.map(i => av(i, g.roles[i] === 'b' ? 'b' : '')).join('')}</div>
+      <h2 class="huge">${WIN[w][0]}</h2><p class="mut">${sub}</p>
+      <div class="words"><div><span>Citizens' word</span><b>${esc(g.cit)}</b></div><div><span>Mimics' word</span><b>${esc(g.mim)}</b></div></div></section>
+    <section class="panel"><h2>Who was who</h2><ul class="res">${S.players.map((p, i) => { const r = g.roles[i]; return `<li class="${g.alive[i] ? '' : 'out'}">${av(i, r === 'c' ? '' : r)}<span class="nm">${esc(p.name)}</span><span class="badge ${r}">${ROLE[r].n}</span><span class="pts">${g.gain[i] ? '+' + g.gain[i] : ''}</span></li>`; }).join('')}</ul></section>
+    <section class="panel"><h2>Scoreboard</h2><div class="sb">${sorted.map(({p, i}) => `<div>${av(i)}<span><span class="nm">${esc(p.name)}</span><span class="tr"><i style="width:${Math.round(p.score / top * 100)}%"></i></span></span><span class="sc">${p.score}</span></div>`).join('')}</div>
+      <p class="hint">Citizens score ${PTS.c} each when they win, Blanks ${PTS.b}, Mimics ${PTS.m}.</p></section>
+    <div class="go"><button class="btn big" data-a="again">Play again</button><button class="btn alt" data-a="setup" style="width:min(100%,400px)">Change players or roles</button><button class="link" data-a="resetsc">Reset scores</button></div>`;
+}
+
+/* ---------- modal ---------- */
+function modal() {
+  const m = S.modal;
+  if (!m) { modalEl.hidden = true; modalEl.innerHTML = ''; return; }
+  let h = '';
+  if (m.t === 'conf') {
+    h = `<div class="hero">${av(m.i)}</div><h2 style="text-align:center">Vote ${esc(name(m.i))} out?</h2><p style="text-align:center">Their role will be revealed to everyone.</p>
+      <div class="acts"><button class="btn alt" data-a="close">Cancel</button><button class="btn" data-a="confout">Vote out</button></div>`;
+  } else if (m.t === 'quit') {
+    h = `<h2>Quit this game?</h2><p>The round ends with no points. Players and scores are kept.</p>
+      <div class="acts"><button class="btn alt" data-a="close">Keep playing</button><button class="btn" data-a="quitok">Quit game</button></div>`;
+  } else if (m.t === 'peek') {
+    if (m.i == null) {
+      const al = S.g.alive.map((a, i) => a ? i : -1).filter(i => i >= 0);
+      h = `<h2>Who forgot?</h2><p>Tap your name, then hold the phone so only you can see.</p>
+        <div class="grid" style="margin-top:12px">${al.map(i => `<button class="pcard" data-a="peeki" data-i="${i}">${av(i)}<span>${esc(name(i))}</span></button>`).join('')}</div>
+        <div class="acts"><button class="btn alt" data-a="close">Cancel</button></div>`;
+    } else if (!m.s) {
+      h = `<div class="hero">${av(m.i)}</div><h2 style="text-align:center">Only ${esc(name(m.i))} should look</h2>
+        <div class="acts"><button class="btn alt" data-a="close">Cancel</button><button class="btn" data-a="peekshow">Show my word</button></div>`;
+    } else {
+      h = `${wordCard(m.i, S.g.roles[m.i])}<div class="acts"><button class="btn" data-a="close">Hide it</button></div>`;
+    }
+  } else if (m.t === 'rules') {
+    h = `<h2>How to play</h2>
+      <p>Blank Slate is played on one phone that you pass around. Most players get the same secret word. A few don't, and they're trying not to get caught.</p>
+      <h3>The roles</h3>
+      <ul><li><b>Citizens</b> all share the secret word.</li>
+      <li><b>Mimics</b> get a similar word, like Lion when everyone else has Tiger. By default they aren't told they're different.</li>
+      <li><b>Blanks</b> get no word at all and must bluff from the clues they hear.</li></ul>
+      <h3>A round</h3>
+      <ul><li>Pass the phone so each player sees their own card in private.</li>
+      <li>In the order shown, each living player says one word or a short clue about their word. A Blank never goes first.</li>
+      <li>Discuss, then vote. The player with the most votes is out and their role is revealed.</li>
+      <li>A Blank who is voted out gets one guess at the citizens' word. Right, and the Blank wins instantly.</li></ul>
+      <h3>Winning</h3>
+      <ul><li><b>Citizens</b> win when every Mimic and Blank is out.</li>
+      <li><b>Impostors</b> win if they survive until only one citizen is left.</li></ul>
+      <h3>Points</h3>
+      <p>Winning Citizens score ${PTS.c} each, Blanks ${PTS.b}, Mimics ${PTS.m}. Scores carry over between games.</p>
+      <div class="acts"><button class="btn" data-a="close">Got it</button></div>`;
+  }
+  modalEl.innerHTML = `<div class="scrim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true">${h}</div>`;
+  modalEl.hidden = false;
+  const f = modalEl.querySelector('.sheet .btn:last-of-type, .sheet .pcard');
+  if (f) f.focus({preventScroll: true});
+}
+
+/* ---------- game logic ---------- */
+function startGame() {
+  stopClock();
+  const n = S.players.length;
+  S.players.forEach((p, i) => { if (!p.name.trim()) p.name = 'Player ' + (i + 1); p.name = p.name.trim(); });
+  fixRoles();
+  const roles = Array(n).fill('c');
+  const idx = shuffle([...Array(n).keys()]);
+  for (let k = 0; k < S.cfg.m; k++) roles[idx[k]] = 'm';
+  for (let k = 0; k < S.cfg.b; k++) roles[idx[S.cfg.m + k]] = 'b';
+  const all = pool();
+  let fresh = all.filter(p => !S.recent.includes(p.join('|')));
+  if (!fresh.length) { S.recent = []; fresh = all; }
+  const pr = fresh[rnd(fresh.length)];
+  S.recent.push(pr.join('|'));
+  S.recent = S.recent.slice(-Math.min(60, Math.floor(all.length * .7)));
+  const flip = Math.random() < .5;
+  S.g = {
+    cit: flip ? pr[1] : pr[0], mim: flip ? pr[0] : pr[1], roles, alive: Array(n).fill(true),
+    deal: 0, shown: false, order: [], spk: 0, round: 1, elim: null, res: null, gres: null, guess: '',
+    tLeft: +S.cfg.timer, run: false, gain: Array(n).fill(0), fin: false
+  };
+  S.screen = 'deal';
+}
+function makeOrder() {
+  const g = S.g, al = g.alive.map((a, i) => a ? i : -1).filter(i => i >= 0);
+  const ok = al.filter(i => g.roles[i] !== 'b'), from = ok.length ? ok : al;
+  const k = al.indexOf(from[rnd(from.length)]);
+  return al.slice(k).concat(al.slice(0, k));
+}
+function checkWin() {
+  const g = S.g; let c = 0, m = 0, b = 0;
+  g.roles.forEach((r, i) => { if (g.alive[i]) { if (r === 'c') c++; else if (r === 'm') m++; else b++; } });
+  if (m + b === 0) return 'c';
+  if (c <= 1) { const has = r => g.roles.includes(r); return has('m') && has('b') ? 'mb' : has('m') ? 'm' : 'b'; }
+  return null;
+}
+function eliminate(i) {
+  const g = S.g;
+  g.alive[i] = false; g.elim = i; g.gres = null; g.guess = '';
+  g.res = checkWin();
+  S.screen = 'reveal';
+  sfx.out();
+}
+function finish() {
+  const g = S.g;
+  if (!g.fin) {
+    const wr = WROLES[g.res];
+    g.roles.forEach((r, i) => { if (wr.includes(r)) { g.gain[i] = PTS[r]; S.players[i].score += PTS[r]; } });
+    g.fin = true;
+  }
+  S.screen = 'end';
+  g.res === 'c' ? sfx.win() : sfx.lose();
+  setTimeout(sfx.win, g.res === 'c' ? 0 : 600);
+}
+function nextRound() {
+  const g = S.g;
+  g.round++; g.order = makeOrder(); g.spk = 0; g.tLeft = +S.cfg.timer; g.run = false;
+  S.screen = 'clues';
+}
+
+let tick = null;
+function stopClock() { clearInterval(tick); tick = null; if (S && S.g) S.g.run = false; }
+function toggleClock() {
+  const g = S.g;
+  if (g.run) { stopClock(); return; }
+  if (g.tLeft <= 0) g.tLeft = +S.cfg.timer;
+  g.run = true;
+  tick = setInterval(() => {
+    g.tLeft = Math.max(0, g.tLeft - 1);
+    const el = $('#clk');
+    if (el) { el.textContent = fmt(g.tLeft); el.classList.toggle('low', g.tLeft <= 10); }
+    if (g.tLeft > 0 && g.tLeft <= 5) tone(880, .06, 'square', .04);
+    if (g.tLeft <= 0) { stopClock(); sfx.buzz(); render(); }
+  }, 1000);
+}
+
+/* ---------- render & events ---------- */
+const SCREENS = {setup, deal, clues, vote, reveal, guess, end};
+let lastScreen = '';
+function render() {
+  app.innerHTML = SCREENS[S.screen]();
+  $('#quit').hidden = S.screen === 'setup' || S.screen === 'end';
+  $('#sub').hidden = S.screen !== 'setup';
+  $('#snd').textContent = S.sound ? 'Sound on' : 'Sound off';
+  $('#snd').setAttribute('aria-pressed', String(S.sound));
+  if (lastScreen !== S.screen) { window.scrollTo(0, 0); lastScreen = S.screen; if (S.screen === 'guess') { const gi = $('#guess'); if (gi) gi.focus(); } }
+  modal();
+  save();
+}
+
+function act(a, d) {
+  const g = S.g;
+  switch (a) {
+    case 'addp': {
+      if (S.players.length >= 20) return;
+      S.players.push({name: 'Player ' + (S.players.length + 1), score: 0});
+      suggest(); render();
+      const el = $('#p-' + (S.players.length - 1)); if (el) { el.focus(); el.select(); }
+      return;
+    }
+    case 'delp': if (S.players.length > 3) { S.players.splice(+d.i, 1); suggest(); } break;
+    case 'inc': case 'dec': {
+      const c = S.cfg, mx = maxImp(S.players.length), k = d.r;
+      if (a === 'inc' && c.m + c.b < mx) c[k]++;
+      if (a === 'dec' && c[k] > 0 && c.m + c.b > 1) c[k]--;
+      break;
+    }
+    case 'sugg': suggest(); break;
+    case 'pack': { const k = d.k, p = S.cfg.packs; S.cfg.packs = p.includes(k) ? p.filter(x => x !== k) : p.concat(k); break; }
+    case 'start': case 'again': startGame(); break;
+    case 'show': g.shown = true; sfx.flip(); break;
+    case 'hide':
+      g.shown = false; g.deal++;
+      if (g.deal >= S.players.length) { g.order = makeOrder(); g.spk = 0; S.screen = 'clues'; }
+      break;
+    case 'nextspk': g.spk++; break;
+    case 'tovote': stopClock(); S.screen = 'vote'; break;
+    case 'back': S.screen = 'clues'; break;
+    case 'pick': S.modal = {t: 'conf', i: +d.i}; break;
+    case 'confout': { const i = S.modal.i; S.modal = null; eliminate(i); break; }
+    case 'toguess': S.screen = 'guess'; break;
+    case 'cont': if (g.res) finish(); else nextRound(); break;
+    case 'clock': toggleClock(); break;
+    case 'peek': S.modal = {t: 'peek', i: null}; break;
+    case 'peeki': S.modal = {t: 'peek', i: +d.i, s: false}; break;
+    case 'peekshow': S.modal.s = true; sfx.flip(); break;
+    case 'rules': S.modal = {t: 'rules'}; break;
+    case 'close': S.modal = null; break;
+    case 'sound': S.sound = !S.sound; break;
+    case 'quit': S.modal = {t: 'quit'}; break;
+    case 'quitok': stopClock(); S.modal = null; S.g = null; S.screen = 'setup'; break;
+    case 'setup': stopClock(); S.g = null; S.screen = 'setup'; break;
+    case 'resetsc': S.players.forEach(p => p.score = 0); break;
+    default: return;
+  }
+  if (a !== 'show' && a !== 'peekshow' && a !== 'confout') sfx.tap();
+  render();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b || b.disabled) return;
+  act(b.dataset.a, b.dataset);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.modal) { S.modal = null; render(); } });
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id && t.id.startsWith('p-')) { S.players[+t.dataset.i].name = t.value; save(); }
+  else if (t.id === 'custom') {
+    S.cfg.custom = t.value;
+    const n = pool().length;
+    $('#pc').textContent = n + ' pairs';
+    $('#startbtn').disabled = !n;
+    save();
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'timer') S.cfg.timer = +t.value;
+  else if (t.id === 'tell') S.cfg.tell = t.checked;
+  else return;
+  save();
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'gf') return;
+  e.preventDefault();
+  const g = S.g, v = $('#guess').value.trim();
+  if (!v) return;
+  g.guess = v;
+  g.gres = nz(v) === nz(g.cit);
+  if (g.gres) g.res = 'b';
+  g.gres ? sfx.win() : sfx.lose();
+  render();
+});
+
+function start(data) {
+  S = fresh();
+  load();
+  if (data && data.screen && data.players) { S = Object.assign(fresh(), data); if (S.g) S.g.run = false; }
+  window.claude?.hot?.snapshot(() => S);
+  render();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
